@@ -1,34 +1,52 @@
 # TickTick MCP Server
 
-MCP (Model Context Protocol) server for [TickTick](https://ticktick.com) task manager. Allows AI assistants (Claude Code, Cursor, etc.) to manage tasks and projects via TickTick Open API.
+MCP (Model Context Protocol) server for [TickTick](https://ticktick.com) task manager. Allows AI assistants (Claude Code, Cursor, etc.) to manage tasks, projects, habits, and tags.
 
-Based on [ekkyarmandi/ticktick-mcp](https://github.com/ekkyarmandi/ticktick-mcp), extended with nested subtasks, tags, project management, and more.
+Based on [ekkyarmandi/ticktick-mcp](https://github.com/ekkyarmandi/ticktick-mcp), significantly extended with V2 API support.
 
 ## Features
 
-### Projects
+### Projects (Open API)
 - `get_projects` — list all projects
 - `project_details` — get project with all tasks and columns
 - `create_project` — create project (name, color, viewMode, kind, groupId)
 - `update_project` — rename, change color/view mode
 - `delete_project` — delete project
+- `archive_project` — archive project (V2 API)
 
-### Project Groups (Folders) — V2 API
-- `get_project_groups` — list all project groups/folders
+### Project Groups / Folders (V2 API)
+- `get_project_groups` — list all folders
 - `create_project_group` — create a new folder
 - `update_project_group` — rename or reorder a folder
-- `delete_project_group` — delete a folder (projects inside are ungrouped, not deleted)
+- `delete_project_group` — delete a folder (projects inside are ungrouped)
 
-### Tasks
+### Tasks (Open API + V2)
 - `get_task_details` — get single task details
 - `create_task` — create task with full support:
   - Basic: title, content, priority, dates, reminders, recurrence
   - **Nested subtasks via `parentId`** (undocumented API feature)
   - Checklist items via `items`
   - Tags and kanban column placement
-- `update_task` — update any task field including `parentId`, `tags`, `columnId`
+- `update_task` — update any task field
 - `complete_task` — mark task as completed
 - `delete_task` — delete task
+- `move_task` — move task between projects (V2 API)
+- `get_completed_tasks` — get completed tasks for a date range (V2 API)
+
+### Tags (V2 API)
+- `get_tags` — list all tags with colors and hierarchy
+- `create_tag` — create tag (label, color, parent)
+- `rename_tag` — rename a tag
+- `delete_tag` — delete a tag
+
+### Habits (V2 API)
+- `get_habits` — list all habits
+- `get_habit_sections` — list sections (Morning, Afternoon, Night, etc.)
+- `create_habit` — create habit (name, frequency, color, icon, section, reminders, etc.)
+- `update_habit` — update habit properties
+- `delete_habit` — delete habit and all check-in data
+- `checkin_habit` — record a check-in for a specific date
+- `get_habit_checkins` — query check-in history for habits
 
 ## Setup
 
@@ -49,8 +67,8 @@ Create a `.env` file:
 ```
 TICKTICK_API_KEY=your_access_token_here
 
-# Optional: for project group (folder) operations via V2 API.
-# Option A: session token (works for Google OAuth accounts)
+# Required for V2 API features (folders, tags, habits, completed tasks).
+# Option A: session token (recommended, works for Google OAuth accounts)
 TICKTICK_V2_TOKEN=your_session_token_here
 
 # Option B: username/password login (may not work for Google OAuth accounts)
@@ -63,8 +81,6 @@ TICKTICK_PASSWORD=your_password
 ### 3. Install Dependencies
 
 ```bash
-python -m venv venv
-source venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -73,10 +89,8 @@ pip install -r requirements.txt
 ### Claude Code
 
 ```bash
-claude mcp add ticktick -- /path/to/venv/bin/python /path/to/main_stdio.py
+claude mcp add ticktick -- python3 /path/to/main_stdio.py
 ```
-
-Or set the `TICKTICK_API_KEY` env variable in your MCP config.
 
 ### Cursor
 
@@ -86,11 +100,8 @@ Add to `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "ticktick": {
-      "command": "/path/to/venv/bin/python",
+      "command": "python3",
       "args": ["/path/to/main_stdio.py"],
-      "env": {
-        "TICKTICK_API_KEY": "your_token"
-      },
       "type": "stdio"
     }
   }
@@ -104,20 +115,24 @@ Add to `~/.cursor/mcp.json`:
 | **stdio** | `python main_stdio.py` | Claude Code, Cursor |
 | **SSE** | `python main.py` | HTTP clients, port 8000 |
 
+## API Coverage
+
+| Area | API | Tools |
+|------|-----|-------|
+| Projects | Open API v1 | 5 tools + archive (V2) |
+| Folders | V2 API | 4 tools |
+| Tasks | Open API v1 + V2 | 7 tools |
+| Tags | V2 API | 4 tools |
+| Habits | V2 API | 7 tools |
+| **Total** | | **28 tools** |
+
 ## Nested Subtasks
 
 The TickTick Open API officially documents only flat checklist `items`. However, the API also accepts `parentId` when creating/updating tasks, enabling true nested subtask hierarchies:
 
 ```python
-# Create parent task
 parent = create_task(project_id="...", title="Parent Task")
-
-# Create nested subtask
-child = create_task(
-    project_id="...",
-    title="Subtask",
-    parentId=parent["id"]
-)
+child = create_task(project_id="...", title="Subtask", parentId=parent["id"])
 ```
 
 This works with multiple levels of nesting.

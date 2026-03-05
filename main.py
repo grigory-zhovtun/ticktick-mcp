@@ -2,34 +2,11 @@
 """
 TickTick MCP Server — SSE transport (for web-based clients)
 """
-from mcp.server.fastmcp import FastMCP
 from mcp.server.sse import SseServerTransport
 from starlette.applications import Starlette
 from starlette.routing import Mount, Route
 
-from tools import *
-
-mcp = FastMCP("ticktick_mcp")
-
-# Projects
-mcp.add_tool(get_projects)
-mcp.add_tool(project_details)
-mcp.add_tool(create_project)
-mcp.add_tool(update_project)
-mcp.add_tool(delete_project)
-
-# Tasks
-mcp.add_tool(get_task_details)
-mcp.add_tool(create_task)
-mcp.add_tool(update_task)
-mcp.add_tool(complete_task)
-mcp.add_tool(delete_task)
-
-# Project Groups (Folders) — V2 API
-mcp.add_tool(get_project_groups)
-mcp.add_tool(create_project_group)
-mcp.add_tool(update_project_group)
-mcp.add_tool(delete_project_group)
+from tools import mcp
 
 tp = SseServerTransport("/messages/")
 
