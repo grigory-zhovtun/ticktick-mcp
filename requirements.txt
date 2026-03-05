@@ -1,0 +1,8 @@
+httpx>=0.28.0
+mcp>=1.6.0
+python-decouple>=3.8
+python-dotenv>=1.0.0
+starlette>=0.46.0
+sse-starlette>=2.2.0
+uvicorn>=0.34.0
+ticktick-py>=2.0.0
