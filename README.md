@@ -13,6 +13,12 @@ Based on [ekkyarmandi/ticktick-mcp](https://github.com/ekkyarmandi/ticktick-mcp)
 - `update_project` — rename, change color/view mode
 - `delete_project` — delete project
 
+### Project Groups (Folders) — V2 API
+- `get_project_groups` — list all project groups/folders
+- `create_project_group` — create a new folder
+- `update_project_group` — rename or reorder a folder
+- `delete_project_group` — delete a folder (projects inside are ungrouped, not deleted)
+
 ### Tasks
 - `get_task_details` — get single task details
 - `create_task` — create task with full support:
@@ -42,7 +48,17 @@ Create a `.env` file:
 
 ```
 TICKTICK_API_KEY=your_access_token_here
+
+# Optional: for project group (folder) operations via V2 API.
+# Option A: session token (works for Google OAuth accounts)
+TICKTICK_V2_TOKEN=your_session_token_here
+
+# Option B: username/password login (may not work for Google OAuth accounts)
+TICKTICK_USERNAME=your_email
+TICKTICK_PASSWORD=your_password
 ```
+
+**Getting the V2 session token:** Log into [ticktick.com](https://ticktick.com) in your browser, open DevTools → Application → Cookies, and copy the value of the `t` cookie.
 
 ### 3. Install Dependencies
 
